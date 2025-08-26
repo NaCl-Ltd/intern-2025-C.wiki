@@ -160,13 +160,11 @@ $ rails routes | grep micropost
 ここで表示されるルーティング名（`latest_microposts`など）は末尾に `_path` をつける（`latest_microposts_path`など）ことで、コード内から変数によって参照できます。
 
 ### フォローしているユーザのポストを取得する
-#### もしかしたらバグるかも
- modelでcurrent_user参照できないかも？もしそうだったら引数でcontrollerから渡す。アドリブでok
 
 app/models/micropost.rb
 ```diff
   default_scope -> { order(created_at: :desc) }
-+  scope :following, -> { where(user: current_user.following) }
++   scope :following, -> (user){ where(user: user.following) }
   
   validates :user_id, presence: true
   validates :content, presence: true, length: { maximum: 140 }
@@ -176,7 +174,7 @@ app/models/micropost.rb
 ```diff
   default_scope -> { order(created_at: :desc) }
   scope :following, -> { where(user: current_user.following) }
-+  scope :latest, -> { following.order(created_at: dest).limit(10) }
++   scope :latest, -> (user){ following(user).order(created_at: :desc).limit(10) }
   validates :user_id, presence: true
   validates :content, presence: true, length: { maximum: 140 }
 ```
@@ -184,7 +182,7 @@ app/controllers/microposts_controller.rb
 ```diff
 - def latest; end
 + def latest
-+   @microposts = Micropost.latest
++   @microposts = Micropost.latest(current_user)
 + end
 ```
 
@@ -195,7 +193,9 @@ ActiveRecordの抽出をする際に、modelにscopeを指定したものを参�
 ### 画面に表示する
 app/views/microposts/latest.html.erb
 ```diff
-<%= render @microposts %>
+<ol class="microposts">
+  <%= render @microposts %>
+</ol>
 ```
 
 #### Tips: renderとは
@@ -203,9 +203,11 @@ viewに記述する際に、別のファイルに分けて記述する際など�
 
 上記のrenderは略記で、実体はこのようになっています。
 ```ruby
-<% @microposts do |rc| %>
-  <%= render partial 'micropost', locals { micropost: rc } %>
-<% end %>
+<ol class="microposts">
+  <% @microposts do |rc| %>
+    <%= render partial 'micropost', locals { micropost: rc } %>
+  <% end %>
+</ol>
 ```
 
 `render partial` で指定するファイル、`'micropost'`は、app/views/microposts/_micropost.html.erb を指します。_(テンプレート名)という指定をすることで呼び出せます。
