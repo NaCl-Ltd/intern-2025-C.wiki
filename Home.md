@@ -214,6 +214,28 @@ viewに記述する際に、別のファイルに分けて記述する際など�
 
 `locals`はrender先の変数を意味し、app/views/microposts/_micropost.html.erb 内の変数 `micropost`に`rc`が入っているということです。
 
+
+### Issue#1をコミットしよう
+1. 変更したファイルを確認する
+
+ファイルの確認`git status`
+
+差分の確認`git diff`
+
+2. 問題が無ければステージングし、コミット
+
+`git add .`
+
+`git commit -m "Issue#1 最新のポスト10件を表示するページを追加"`
+
+3. プッシュ
+
+`git push origin HEAD`
+
+4. 次の作業のブランチを切る
+
+`git checkout -b <名前>_issue-2`
+
 # POST編
 ## 概要
 POSTメソッドについてのチュートリアルです。
@@ -313,3 +335,42 @@ https://railsguides.jp/active_record_migrations.html
 ### 自己紹介文を表示する - ユーザ詳細画面
 
 ここからは自分たちで考えてやってみてください！
+
+
+### Issue#2をコミットしよう
+
+1. 変更したファイルを確認する
+
+ファイルの確認　`git status`
+
+差分の確認　`git diff`
+
+2. 問題が無ければステージングし、コミット
+
+`git add .`
+
+`git commit -m "Issue#2 自己紹介文を追加"`
+
+3. プッシュ
+
+`git push origin HEAD`
+
+### 注意点
+`docker-compose exec app rails g migration AddIntroductionToUser` <br>
+で作成された <日時>_AddIntroductionToUserは作成したタイミングでそれぞれ別ファイルとして認識されます。<br>
+そのため、自分のbranchでdb:migrateを行っていた場合、mainに取り込まれたmigrationを実行するとPostgreSQLのエラーが発生します。<br>
+なので、mainに移る前に、dbをrollbackしましょう。<br>
+今いるブランチがissue#2を行っているブランチか確認 `git branch`<br>
+マイグレーション実行状況を確認 `docker-compose exec app rails db:migrate:status`<br>
+マイグレーションをrollback `docker-compose exec app rails db:rollback STEP=1` <br>
+
+
+### 最新のmainを取り込もう
+GithubでPullRequestを作成し、mainにマージしたら、各自のローカル環境に取り込みましょう。<br>
+リモートが自分の班になっているかを確認 `git remote -v` <br>
+mainに移動 `git checkout main` <br>
+リモート上のmainを取り込み `git pull origin main` <br>
+
+### 新しい作業を始めるときは 新しいbranchを切ろう
+Issue#3を始めるとき、<br>
+`git checkout -b issue-3`
